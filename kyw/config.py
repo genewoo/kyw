@@ -1,6 +1,7 @@
 """Configuration loading and defaults."""
 
 import os
+import sys
 from pathlib import Path
 
 import yaml
@@ -18,7 +19,7 @@ DEFAULT_LANGUAGE_RULES = {
 }
 
 DEFAULT_CONFIG = {
-    "scan_paths": [],
+    "target": "",
     "ignore": [],
     "language_rules": DEFAULT_LANGUAGE_RULES,
     "unknown_bucket": "misc",
@@ -38,19 +39,28 @@ def load(config_path=None):
         if "language_rules" in user_config:
             config["language_rules"] = {**DEFAULT_LANGUAGE_RULES, **user_config["language_rules"]}
 
-    # Expand ~ in scan_paths
-    config["scan_paths"] = [os.path.expanduser(p) for p in config.get("scan_paths", [])]
+    # Expand ~ in target
+    if config.get("target"):
+        config["target"] = os.path.expanduser(config["target"])
 
     return config
 
 
 def init_config():
-    """Create default config file. Returns the path."""
+    """Create default config file. Prompts for target folder. Returns the path."""
     DEFAULT_CONFIG_DIR.mkdir(parents=True, exist_ok=True)
     if DEFAULT_CONFIG_PATH.exists():
         return DEFAULT_CONFIG_PATH, False
 
+    target = input("Target folder for organized projects: ").strip()
+    if not target:
+        print("Target folder is required.", file=sys.stderr)
+        sys.exit(1)
+
+    config = dict(DEFAULT_CONFIG)
+    config["target"] = target
+
     with open(DEFAULT_CONFIG_PATH, "w") as f:
-        yaml.dump(DEFAULT_CONFIG, f, default_flow_style=False, sort_keys=False)
+        yaml.dump(config, f, default_flow_style=False, sort_keys=False)
 
     return DEFAULT_CONFIG_PATH, True

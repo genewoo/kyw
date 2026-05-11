@@ -23,13 +23,9 @@ def cmd_init(args):
 def cmd_scan(args):
     """Scan workspace and print report."""
     config = load(args.config)
-    scan_paths = [args.path] if args.path else config["scan_paths"]
+    scan_path = args.path or os.getcwd()
 
-    if not scan_paths:
-        print("No scan paths configured. Run 'kyw init' or specify --path.", file=sys.stderr)
-        sys.exit(1)
-
-    projects = scan_workspace(scan_paths, config["ignore"], config["language_rules"])
+    projects = scan_workspace([scan_path], config["ignore"], config["language_rules"])
 
     if not projects:
         print("No projects found.")
@@ -53,17 +49,24 @@ def cmd_scan(args):
 def cmd_suggest(args):
     """Suggest reorganization moves."""
     config = load(args.config)
-    scan_paths = [args.path] if args.path else config["scan_paths"]
 
-    if not scan_paths:
-        print("No scan paths configured. Run 'kyw init' or specify --path.", file=sys.stderr)
+    if not config.get("target"):
+        print("Target folder not configured. Run 'kyw init' or set 'target' in config.", file=sys.stderr)
         sys.exit(1)
 
-    projects = scan_workspace(scan_paths, config["ignore"], config["language_rules"])
+    scan_path = args.path or os.getcwd()
+    target_base = Path(config["target"])
+
+    # Validate scan path vs target
+    scan_resolved = Path(scan_path).resolve()
+    target_resolved = target_base.resolve()
+    if scan_resolved == target_resolved or target_resolved.is_relative_to(scan_resolved) or scan_resolved.is_relative_to(target_resolved):
+        print(f"Scan path '{scan_path}' conflicts with target folder '{target_base}'.", file=sys.stderr)
+        sys.exit(1)
+
+    projects = scan_workspace([scan_path], config["ignore"], config["language_rules"])
     unknown_bucket = config.get("unknown_bucket", "misc")
 
-    # Compute target paths
-    base_dir = Path(scan_paths[0]).parent  # workspaces/
     suggestions = []
     conflicts = []
 
@@ -76,7 +79,7 @@ def cmd_suggest(args):
 
     for p in projects:
         lang = p["language"] if p["language"] != "unknown" else unknown_bucket
-        target = base_dir / lang / p["name"]
+        target = target_base / lang / p["name"]
 
         # Check conflict
         same_bucket = [x for x in buckets[lang] if x["name"] == p["name"]]
@@ -118,15 +121,23 @@ def cmd_suggest(args):
 def cmd_move(args):
     """Execute reorganization (dry-run by default)."""
     config = load(args.config)
-    scan_paths = [args.path] if args.path else config["scan_paths"]
 
-    if not scan_paths:
-        print("No scan paths configured. Run 'kyw init' or specify --path.", file=sys.stderr)
+    if not config.get("target"):
+        print("Target folder not configured. Run 'kyw init' or set 'target' in config.", file=sys.stderr)
         sys.exit(1)
 
-    projects = scan_workspace(scan_paths, config["ignore"], config["language_rules"])
+    scan_path = args.path or os.getcwd()
+    target_base = Path(config["target"])
+
+    # Validate scan path vs target
+    scan_resolved = Path(scan_path).resolve()
+    target_resolved = target_base.resolve()
+    if scan_resolved == target_resolved or target_resolved.is_relative_to(scan_resolved) or scan_resolved.is_relative_to(target_resolved):
+        print(f"Scan path '{scan_path}' conflicts with target folder '{target_base}'.", file=sys.stderr)
+        sys.exit(1)
+
+    projects = scan_workspace([scan_path], config["ignore"], config["language_rules"])
     unknown_bucket = config.get("unknown_bucket", "misc")
-    base_dir = Path(scan_paths[0]).parent
 
     # Compute moves
     buckets = {}
@@ -139,7 +150,7 @@ def cmd_move(args):
 
     for p in projects:
         lang = p["language"] if p["language"] != "unknown" else unknown_bucket
-        target = base_dir / lang / p["name"]
+        target = target_base / lang / p["name"]
 
         # Check conflict
         same_bucket = [x for x in buckets[lang] if x["name"] == p["name"]]

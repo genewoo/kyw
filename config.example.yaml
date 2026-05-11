@@ -1,7 +1,4 @@
-scan_paths:
-  - ~/workspaces/github
-  - ~/workspaces/managed
-  - ~/workspaces/pdcn
+target: ~/repos
 
 ignore:
   - cabital

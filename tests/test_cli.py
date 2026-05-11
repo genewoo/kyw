@@ -24,6 +24,22 @@ def _setup_workspace(tmp_dir):
     return ws
 
 
+def _mock_config(target_dir):
+    """Return a config dict with the given target."""
+    return {
+        "target": str(target_dir),
+        "ignore": [],
+        "language_rules": {
+            "go": {"markers": ["go.mod"]},
+            "python": {"markers": ["pyproject.toml", "requirements.txt", "setup.py"]},
+            "node": {"markers": ["package.json"]},
+            "rust": {"markers": ["Cargo.toml"]},
+            "java": {"markers": ["pom.xml", "build.gradle"]},
+        },
+        "unknown_bucket": "misc",
+    }
+
+
 def test_scan_output(capsys):
     with tempfile.TemporaryDirectory() as d:
         ws = _setup_workspace(d)
@@ -40,7 +56,10 @@ def test_scan_output(capsys):
 def test_suggest_output(capsys):
     with tempfile.TemporaryDirectory() as d:
         ws = _setup_workspace(d)
-        with patch("sys.argv", ["kyw", "suggest", "--path", str(ws)]):
+        target = Path(d) / "repos"
+        config = _mock_config(target)
+        with patch("sys.argv", ["kyw", "suggest", "--path", str(ws)]), \
+             patch("kyw.cli.load", return_value=config):
             main()
         out = capsys.readouterr().out
         assert "mygo" in out
@@ -52,7 +71,10 @@ def test_suggest_output(capsys):
 def test_move_dry_run(capsys):
     with tempfile.TemporaryDirectory() as d:
         ws = _setup_workspace(d)
-        with patch("sys.argv", ["kyw", "move", "--path", str(ws)]):
+        target = Path(d) / "repos"
+        config = _mock_config(target)
+        with patch("sys.argv", ["kyw", "move", "--path", str(ws)]), \
+             patch("kyw.cli.load", return_value=config):
             main()
         out = capsys.readouterr().out
         assert "DRY RUN" in out
@@ -64,9 +86,12 @@ def test_move_dry_run(capsys):
 def test_move_confirm():
     with tempfile.TemporaryDirectory() as d:
         ws = _setup_workspace(d)
-        with patch("sys.argv", ["kyw", "move", "--path", str(ws), "--confirm"]):
+        target = Path(d) / "repos"
+        config = _mock_config(target)
+        with patch("sys.argv", ["kyw", "move", "--path", str(ws), "--confirm"]), \
+             patch("kyw.cli.load", return_value=config):
             main()
-        # Project should have moved
+        # Project should have moved to target/go/mygo
         assert not (ws / "mygo").exists()
-        assert (ws.parent / "go" / "mygo").exists()
-        assert (ws.parent / "go" / "mygo" / "go.mod").exists()
+        assert (target / "go" / "mygo").exists()
+        assert (target / "go" / "mygo" / "go.mod").exists()
