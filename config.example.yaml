@@ -1,0 +1,23 @@
+scan_paths:
+  - ~/workspaces/github
+  - ~/workspaces/managed
+  - ~/workspaces/pdcn
+
+ignore:
+  - cabital
+  - italki
+  - "*.worktrees"
+
+language_rules:
+  go:
+    markers: [go.mod]
+  python:
+    markers: [pyproject.toml, requirements.txt, setup.py]
+  node:
+    markers: [package.json]
+  rust:
+    markers: [Cargo.toml]
+  java:
+    markers: [pom.xml, build.gradle]
+
+unknown_bucket: misc

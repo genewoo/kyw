@@ -1,0 +1,12 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.backends._legacy:_Backend"
+
+[project]
+name = "kyw"
+version = "0.1.0"
+description = "Workspace organizer by language"
+requires-python = ">=3.9"
+
+[project.scripts]
+kyw = "kyw.cli:main"
