@@ -5,28 +5,26 @@ A CLI tool that scans your workspace, detects each project's language, and reorg
 ## Install
 
 ```bash
-# Clone and set up
+# Install globally with uv
 git clone <repo-url> && cd kyw
-uv venv && source .venv/bin/activate
-uv pip install pyyaml
+uv tool install -e .
 ```
 
 ## Quick Start
 
 ```bash
 # 1. Initialize config (prompts for target folder)
-python -m kyw init
+kyw init
 
 # 2. Scan a directory
-cd ~/workspaces/github
-python -m kyw scan
+kyw scan --path ~/workspaces/github
 
 # 3. See what would be reorganized
-python -m kyw suggest
+kyw suggest --path ~/workspaces/github
 
 # 4. Execute (dry-run by default)
-python -m kyw move              # preview
-python -m kyw move --confirm    # execute
+kyw move --path ~/workspaces/github              # preview
+kyw move --path ~/workspaces/github --confirm    # execute
 ```
 
 ## Commands
@@ -94,8 +92,10 @@ Before:                          After (target: ~/repos):
                                      mycli/
 ```
 
-## Tests
+## Development
 
 ```bash
+uv venv && source .venv/bin/activate
+uv pip install -e ".[dev]"
 python -m pytest tests/ -v
 ```

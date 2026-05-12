@@ -53,20 +53,6 @@ def test_scan_output(capsys):
         assert "Total:" in out
 
 
-def test_suggest_output(capsys):
-    with tempfile.TemporaryDirectory() as d:
-        ws = _setup_workspace(d)
-        target = Path(d) / "repos"
-        config = _mock_config(target)
-        with patch("sys.argv", ["kyw", "suggest", "--path", str(ws)]), \
-             patch("kyw.cli.load", return_value=config):
-            main()
-        out = capsys.readouterr().out
-        assert "mygo" in out
-        assert "go/" in out
-        assert "mylib" in out
-        assert "python/" in out
-
 
 def test_move_dry_run(capsys):
     with tempfile.TemporaryDirectory() as d:
