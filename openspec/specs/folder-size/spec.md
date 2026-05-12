@@ -2,7 +2,7 @@
 
 ### Requirement: Calculate directory size recursively
 
-The system SHALL calculate the total size of a directory by summing the byte size of every file recursively, including hidden directories and special folders (`.git`, `node_modules`, `.venv`, `__pycache__`, etc.).
+The system SHALL calculate the total size of a directory by summing the byte size of every file recursively, including hidden directories and special folders (`.git`, `node_modules`, `.venv`, `__pycache__`, etc.). Size SHALL only be calculated when the user requests it via `--show-size` or `--human`.
 
 #### Scenario: Project with nested directories
 - **WHEN** a project contains `src/main.py` (1000 bytes) and `.venv/lib/foo.py` (50000 bytes)
@@ -15,6 +15,10 @@ The system SHALL calculate the total size of a directory by summing the byte siz
 #### Scenario: Permission denied on subdirectory
 - **WHEN** a subdirectory cannot be read due to permissions
 - **THEN** the system skips that subdirectory and continues calculating size for the rest
+
+#### Scenario: Size not requested
+- **WHEN** the user runs `kyw scan` without `--show-size` or `--human`
+- **THEN** no directory size calculation is performed
 
 ### Requirement: Report size in bytes by default
 
