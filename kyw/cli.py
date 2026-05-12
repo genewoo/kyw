@@ -8,7 +8,7 @@ from collections import Counter
 from pathlib import Path
 
 from kyw.config import load, init_config
-from kyw.scanner import scan_workspace
+from kyw.scanner import get_dir_size, scan_workspace
 
 
 def cmd_init(args):
@@ -56,7 +56,8 @@ def cmd_scan(args):
 
     for p in sorted(projects, key=lambda x: (x["language"], x["name"])):
         if show_size:
-            size_str = format_size_human(p["size"]) if args.human else str(p["size"])
+            size = get_dir_size(p["path"])
+            size_str = format_size_human(size) if args.human else str(size)
             print(f"{p['name']:<35} {p['language']:<12} {size_str:<15} {p['last_modified']:<18} {p['path']}")
         else:
             print(f"{p['name']:<35} {p['language']:<12} {p['last_modified']:<18} {p['path']}")

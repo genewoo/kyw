@@ -39,14 +39,12 @@ def scan_workspace(scan_paths, ignore_list, language_rules):
 
             language = detect_language(entry, language_rules)
             last_modified = get_last_modified(entry)
-            size = get_dir_size(entry)
 
             projects.append({
                 "name": entry.name,
                 "path": str(entry),
                 "language": language,
                 "last_modified": last_modified,
-                "size": size,
             })
 
     return projects
