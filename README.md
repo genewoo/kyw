@@ -18,6 +18,7 @@ kyw init
 
 # 2. Scan a directory
 kyw scan --path ~/workspaces/github
+kyw scan --path ~/workspaces/github --human  # with disk usage
 
 # 3. See what would be reorganized
 kyw suggest --path ~/workspaces/github
@@ -41,6 +42,8 @@ kyw move --path ~/workspaces/github --confirm    # execute
 - `--path <dir>` — Scan a specific directory instead of CWD
 - `--confirm` — Actually execute moves (required for `move`)
 - `--config <file>` — Use a custom config file
+- `--show-size` — Show project disk usage in bytes (scan only)
+- `--human` — Show project disk usage in human-readable format, e.g. `1.2 GB` (implies `--show-size`, scan only)
 
 ## Configuration
 

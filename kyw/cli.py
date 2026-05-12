@@ -20,6 +20,17 @@ def cmd_init(args):
         print(f"Config already exists at {path}")
 
 
+def format_size_human(size_bytes):
+    """Format bytes as human-readable string (e.g., 1.2 GB)."""
+    if size_bytes < 1024:
+        return f"{size_bytes} B"
+    for unit in ["KB", "MB", "GB", "TB"]:
+        size_bytes /= 1024
+        if size_bytes < 1024:
+            return f"{size_bytes:.1f} {unit}"
+    return f"{size_bytes:.1f} PB"
+
+
 def cmd_scan(args):
     """Scan workspace and print report."""
     config = load(args.config)
@@ -31,13 +42,24 @@ def cmd_scan(args):
         print("No projects found.")
         return
 
+    show_size = args.show_size or args.human
+
     # Table
-    header = f"{'PROJECT':<35} {'LANGUAGE':<12} {'LAST MODIFIED':<18} {'PATH'}"
-    print(header)
-    print("-" * len(header))
+    if show_size:
+        header = f"{'PROJECT':<35} {'LANGUAGE':<12} {'SIZE':<15} {'LAST MODIFIED':<18} {'PATH'}"
+        print(header)
+        print("-" * len(header))
+    else:
+        header = f"{'PROJECT':<35} {'LANGUAGE':<12} {'LAST MODIFIED':<18} {'PATH'}"
+        print(header)
+        print("-" * len(header))
 
     for p in sorted(projects, key=lambda x: (x["language"], x["name"])):
-        print(f"{p['name']:<35} {p['language']:<12} {p['last_modified']:<18} {p['path']}")
+        if show_size:
+            size_str = format_size_human(p["size"]) if args.human else str(p["size"])
+            print(f"{p['name']:<35} {p['language']:<12} {size_str:<15} {p['last_modified']:<18} {p['path']}")
+        else:
+            print(f"{p['name']:<35} {p['language']:<12} {p['last_modified']:<18} {p['path']}")
 
     # Summary
     print()
@@ -136,6 +158,8 @@ def main():
     # scan
     p_scan = sub.add_parser("scan", help="Scan workspace and report")
     p_scan.add_argument("--path", help="Override scan path")
+    p_scan.add_argument("--show-size", action="store_true", help="Show project size in bytes")
+    p_scan.add_argument("--human", action="store_true", help="Show project size in human-readable format (implies --show-size)")
 
     # move
     p_move = sub.add_parser("move", help="Execute reorganization (dry-run by default)")

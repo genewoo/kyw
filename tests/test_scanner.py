@@ -3,7 +3,7 @@
 import tempfile
 from pathlib import Path
 
-from kyw.scanner import is_ignored, scan_workspace
+from kyw.scanner import get_dir_size, is_ignored, scan_workspace
 from kyw.config import DEFAULT_LANGUAGE_RULES
 
 
@@ -62,3 +62,22 @@ def test_scan_skips_hidden_dirs():
         names = [p["name"] for p in projects]
         assert "visible" in names
         assert ".hidden" not in names
+
+
+def test_get_dir_size_normal():
+    with tempfile.TemporaryDirectory() as d:
+        sub = Path(d) / "project" / "src"
+        sub.mkdir(parents=True)
+        (sub / "main.py").write_bytes(b"x" * 100)
+        (Path(d) / "project" / "readme.md").write_bytes(b"y" * 50)
+        assert get_dir_size(Path(d) / "project") == 150
+
+
+def test_get_dir_size_empty():
+    with tempfile.TemporaryDirectory() as d:
+        (Path(d) / "empty").mkdir()
+        assert get_dir_size(Path(d) / "empty") == 0
+
+
+def test_get_dir_size_nonexistent():
+    assert get_dir_size(Path("/nonexistent/path")) == 0

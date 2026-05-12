@@ -39,15 +39,33 @@ def scan_workspace(scan_paths, ignore_list, language_rules):
 
             language = detect_language(entry, language_rules)
             last_modified = get_last_modified(entry)
+            size = get_dir_size(entry)
 
             projects.append({
                 "name": entry.name,
                 "path": str(entry),
                 "language": language,
                 "last_modified": last_modified,
+                "size": size,
             })
 
     return projects
+
+
+def get_dir_size(path):
+    """Get total size of a directory in bytes, recursively."""
+    total = 0
+    try:
+        for dirpath, dirnames, filenames in os.walk(path):
+            for f in filenames:
+                fp = os.path.join(dirpath, f)
+                try:
+                    total += os.path.getsize(fp)
+                except (OSError, PermissionError):
+                    continue
+    except (OSError, PermissionError):
+        pass
+    return total
 
 
 def get_last_modified(path):

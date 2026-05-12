@@ -17,6 +17,8 @@ source .venv/bin/activate            # activate venv
 # Run
 python -m kyw init                   # create ~/.config/kyw/config.yaml
 python -m kyw scan --path ~/workspaces/github
+python -m kyw scan --path ~/workspaces/github --show-size  # show size in bytes
+python -m kyw scan --path ~/workspaces/github --human      # show size in human-readable format
 python -m kyw suggest --path ~/workspaces/github
 python -m kyw move --path ~/workspaces/github             # dry-run
 python -m kyw move --path ~/workspaces/github --confirm   # execute
@@ -34,7 +36,7 @@ Four modules with clear separation:
 - **`cli.py`** — argparse with 4 subcommands (`init`, `scan`, `suggest`, `move`). Each command loads config, runs scanner, formats output. `move` defaults to dry-run; requires `--confirm` to execute.
 - **`config.py`** — loads YAML from `~/.config/kyw/config.yaml` with hardcoded defaults. Deep-merges `language_rules` so user config extends rather than replaces defaults.
 - **`detector.py`** — checks marker files in priority order (go.mod → pyproject.toml → package.json → Cargo.toml → pom.xml → build.gradle). Returns first match or `"unknown"`.
-- **`scanner.py`** — iterates scan paths, skips hidden dirs and ignored entries (exact match + fnmatch glob), calls detector for each project.
+- **`scanner.py`** — iterates scan paths, skips hidden dirs and ignored entries (exact match + fnmatch glob), calls detector for each project. `get_dir_size()` calculates recursive disk usage via `os.walk`.
 
 Data flows: `cli.py` → `config.load()` → `scanner.scan_workspace()` → `detector.detect_language()` per project.
 
