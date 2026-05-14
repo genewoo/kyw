@@ -11,11 +11,16 @@ DEFAULT_CONFIG_DIR = Path.home() / ".config" / "kyw"
 DEFAULT_CONFIG_PATH = DEFAULT_CONFIG_DIR / "config.yaml"
 
 DEFAULT_LANGUAGE_RULES = {
-    "go": {"markers": ["go.mod"]},
-    "python": {"markers": ["pyproject.toml", "requirements.txt", "setup.py"]},
+    "go": {"markers": ["go.mod", "go.work"]},
+    "python": {"markers": ["pyproject.toml", "requirements.txt", "setup.py", "Pipfile"]},
     "node": {"markers": ["package.json"]},
     "rust": {"markers": ["Cargo.toml"]},
-    "java": {"markers": ["pom.xml", "build.gradle"]},
+    "kotlin": {"markers": ["build.gradle.kts"]},
+    "java": {"markers": ["pom.xml", "build.gradle", "build.gradle.kts"]},
+    "cpp": {"markers": ["CMakeLists.txt"]},
+    "ruby": {"markers": ["Gemfile"]},
+    "php": {"markers": ["composer.json"]},
+    "swift": {"markers": ["Package.swift"]},
 }
 
 DEFAULT_CONFIG = {

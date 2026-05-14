@@ -64,10 +64,93 @@ def test_detect_java_gradle():
         assert detect_language(p, DEFAULT_LANGUAGE_RULES) == "java"
 
 
+def test_detect_kotlin():
+    with tempfile.TemporaryDirectory() as d:
+        p = _make_project(d, "myapp", ["build.gradle.kts"])
+        assert detect_language(p, DEFAULT_LANGUAGE_RULES) == "kotlin"
+
+
+def test_detect_cpp():
+    with tempfile.TemporaryDirectory() as d:
+        p = _make_project(d, "myapp", ["CMakeLists.txt"])
+        assert detect_language(p, DEFAULT_LANGUAGE_RULES) == "cpp"
+
+
+def test_detect_ruby():
+    with tempfile.TemporaryDirectory() as d:
+        p = _make_project(d, "myapp", ["Gemfile"])
+        assert detect_language(p, DEFAULT_LANGUAGE_RULES) == "ruby"
+
+
+def test_detect_php():
+    with tempfile.TemporaryDirectory() as d:
+        p = _make_project(d, "myapp", ["composer.json"])
+        assert detect_language(p, DEFAULT_LANGUAGE_RULES) == "php"
+
+
+def test_detect_swift():
+    with tempfile.TemporaryDirectory() as d:
+        p = _make_project(d, "myapp", ["Package.swift"])
+        assert detect_language(p, DEFAULT_LANGUAGE_RULES) == "swift"
+
+
+def test_detect_go_workspace():
+    with tempfile.TemporaryDirectory() as d:
+        p = _make_project(d, "myapp", ["go.work"])
+        assert detect_language(p, DEFAULT_LANGUAGE_RULES) == "go"
+
+
+def test_detect_python_pipfile():
+    with tempfile.TemporaryDirectory() as d:
+        p = _make_project(d, "myapp", ["Pipfile"])
+        assert detect_language(p, DEFAULT_LANGUAGE_RULES) == "python"
+
+
+def test_detect_priority_go_mod_over_workspace():
+    """go.mod should win over go.work (go.mod is checked first)."""
+    with tempfile.TemporaryDirectory() as d:
+        p = _make_project(d, "myapp", ["go.mod", "go.work"])
+        assert detect_language(p, DEFAULT_LANGUAGE_RULES) == "go"
+
+
 def test_detect_unknown():
     with tempfile.TemporaryDirectory() as d:
         p = _make_project(d, "myapp", ["README.md"])
         assert detect_language(p, DEFAULT_LANGUAGE_RULES) == "unknown"
+
+
+def test_detect_env_venv():
+    with tempfile.TemporaryDirectory() as d:
+        p = Path(d) / "myapp"
+        p.mkdir()
+        (p / ".venv").mkdir()
+        assert detect_language(p, DEFAULT_LANGUAGE_RULES) == "python"
+
+
+def test_detect_env_venv_alt():
+    with tempfile.TemporaryDirectory() as d:
+        p = Path(d) / "myapp"
+        p.mkdir()
+        (p / "venv").mkdir()
+        assert detect_language(p, DEFAULT_LANGUAGE_RULES) == "python"
+
+
+def test_detect_env_node_modules():
+    with tempfile.TemporaryDirectory() as d:
+        p = Path(d) / "myapp"
+        p.mkdir()
+        (p / "node_modules").mkdir()
+        assert detect_language(p, DEFAULT_LANGUAGE_RULES) == "node"
+
+
+def test_detect_marker_over_env():
+    """Marker files should take priority over environment directories."""
+    with tempfile.TemporaryDirectory() as d:
+        p = Path(d) / "myapp"
+        p.mkdir()
+        (p / "go.mod").touch()
+        (p / ".venv").mkdir()
+        assert detect_language(p, DEFAULT_LANGUAGE_RULES) == "go"
 
 
 def test_detect_priority_go_over_python():
